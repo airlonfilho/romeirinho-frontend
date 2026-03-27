@@ -1,0 +1,207 @@
+{
+  "users": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "name": "Airlon Filho",
+      "email": "airlon.filho@email.com",
+      "avatar_url": "https://api.dicebear.com/7.x/avataaars/svg?seed=Airlon",
+      "provider": "google",
+      "provider_id": "google-123456",
+      "pilgrim_since": "2026-03-25",
+      "push_token": "vapid-token-xyz-123",
+      "notify_prayer": false,
+      "notify_events": true,
+      "created_at": "2026-03-25T10:00:00Z",
+      "updated_at": "2026-03-25T10:00:00Z"
+    }
+  ],
+  "places": [
+    {
+      "id": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+      "name": "Estatua do Padre Cícero (Colina do Horto)",
+      "slug": "estatua-padre-cicero-horto",
+      "category": "memorial",
+      "description": "Inaugurada em 1969, a estátua possui 27 metros de altura e é o principal ponto de peregrinação de Juazeiro do Norte, oferecendo uma vista panorâmica da cidade e da Chapada do Araripe.",
+      "short_description": "O maior símbolo da fé juazeirense no alto da Colina do Horto.",
+      "quote_text": "Quem matou, não mate mais; quem roubou, não roube mais.",
+      "quote_author": "Padre Cícero",
+      "address": "Colina do Horto, S/N, Juazeiro do Norte - CE",
+      "latitude": -7.181812,
+      "longitude": -39.333315,
+      "phone": "(88) 3512-3456",
+      "website": "https://ColinaDoHorto.com.br",
+      "opening_hours": {
+        "seg-dom": "06:00 - 21:00"
+      },
+      "status": "aberto",
+      "cover_image_url": "https://images.unsplash.com/photo-1590001140027-013009949684",
+      "audio_guide_url": "https://cdn.guiadoromeiro.com.br/audio/horto.mp3",
+      "video_url": "https://youtube.com/watch?v=horto-tour",
+      "dress_code": "Recomenda-se roupas leves e calçados confortáveis para a subida.",
+      "is_published": true,
+      "is_featured": true,
+      "created_at": "2026-01-01T08:00:00Z",
+      "updated_at": "2026-01-01T08:00:00Z"
+    },
+    {
+      "id": "b2c3d4e5-f6a7-4b6c-9d0e-1f2a3b4c5d6e",
+      "name": "Basílica de Nossa Senhora das Dores",
+      "slug": "basilica-nossa-senhora-dores",
+      "category": "basilica",
+      "description": "Coração espiritual da cidade, onde o Padre Cícero celebrou suas missas. É um dos templos mais importantes da região do Cariri.",
+      "short_description": "O coração espiritual de Juazeiro do Norte.",
+      "quote_text": "Vinde a mim todos vós que estais cansados.",
+      "quote_author": "Bíblia Sagrada",
+      "address": "Rua Padre Cícero, 147, Centro",
+      "latitude": -7.2029,
+      "longitude": -39.3153,
+      "phone": "(88) 3511-2045",
+      "status": "aberto",
+      "cover_image_url": "https://cdn.guiadoromeiro.com.br/basilica.jpg",
+      "is_published": true,
+      "is_featured": true,
+      "created_at": "2026-01-01T08:00:00Z",
+      "updated_at": "2026-01-01T08:00:00Z"
+    }
+  ],
+  "place_images": [
+    {
+      "id": "img-001",
+      "place_id": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+      "url": "https://images.unsplash.com/photo-1590001140027-013009949684",
+      "caption": "Vista frontal da estátua",
+      "order": 1,
+      "created_at": "2026-01-01T08:00:00Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-001",
+      "title": "Novena de Padre Cícero",
+      "description": "Momento de oração e reflexão em memória ao Patriarca de Juazeiro.",
+      "category": "novena",
+      "place_id": "b2c3d4e5-f6a7-4b6c-9d0e-1f2a3b4c5d6e",
+      "location_name": "Basílica de Nossa Senhora das Dores",
+      "start_datetime": "2026-03-25T19:00:00-03:00",
+      "end_datetime": "2026-03-25T20:30:00-03:00",
+      "is_recurring": true,
+      "recurrence_rule": "FREQ=DAILY;COUNT=9",
+      "cover_image_url": "https://cdn.guiadoromeiro.com.br/event-novena.jpg",
+      "is_published": true,
+      "created_at": "2026-03-20T10:00:00Z",
+      "updated_at": "2026-03-20T10:00:00Z"
+    }
+  ],
+  "prayers": [
+    {
+      "id": "pry-001",
+      "title": "Oração ao Padre Cícero",
+      "category": "padre_cicero",
+      "body": "Meu Padrim Pade Cícero, vós que fostes um pastor incansável para o povo do Sertão, olhai por nossas famílias e dai-nos a saúde e a paz...",
+      "source": "Tradição Popular",
+      "audio_url": "https://cdn.guiadoromeiro.com.br/audio/oracao-pc.mp3",
+      "is_daily": true,
+      "is_published": true,
+      "order": 1,
+      "created_at": "2026-01-10T10:00:00Z",
+      "updated_at": "2026-01-10T10:00:00Z"
+    }
+  ],
+  "daily_prayers": [
+    {
+      "id": "dp-001",
+      "prayer_id": "pry-001",
+      "date": "2026-03-25",
+      "created_at": "2026-03-25T00:00:00Z"
+    }
+  ],
+  "routes": [
+    {
+      "id": "rota-001",
+      "title": "O Caminho do Romeiro",
+      "description": "Um percurso espiritual que conecta a Basílica ao Santo Sepulcro no Horto.",
+      "transport_mode": "a_pe",
+      "duration_minutes": 120,
+      "distance_km": 3.5,
+      "difficulty": "facil",
+      "cover_image_url": "https://cdn.guiadoromeiro.com.br/roteiro-romeiro.jpg",
+      "is_published": true,
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z"
+    }
+  ],
+  "route_stops": [
+    {
+      "id": "stop-001",
+      "route_id": "rota-001",
+      "place_id": "b2c3d4e5-f6a7-4b6c-9d0e-1f2a3b4c5d6e",
+      "order": 1,
+      "stop_description": "Inicie sua jornada pedindo a benção na Basílica.",
+      "stop_audio_url": "https://cdn.guiadoromeiro.com.br/audio/stop1.mp3"
+    }
+  ],
+  "user_place_visits": [
+    {
+      "id": "v-001",
+      "user_id": "550e8400-e29b-41d4-a716-446655440000",
+      "place_id": "b2c3d4e5-f6a7-4b6c-9d0e-1f2a3b4c5d6e",
+      "visited_at": "2026-03-25T14:30:00Z"
+    }
+  ],
+  "user_saved_places": [],
+  "user_saved_prayers": [],
+  "user_route_progress": [
+    {
+      "id": "prog-001",
+      "user_id": "550e8400-e29b-41d4-a716-446655440000",
+      "route_id": "rota-001",
+      "status": "em_progresso",
+      "completed_stops": [1],
+      "started_at": "2026-03-25T14:00:00Z"
+    }
+  ],
+  "user_saved_events": [],
+  "partners": [
+    {
+      "id": "part-001",
+      "name": "Hotel Padre Cícero",
+      "category": "hospedagem",
+      "description": "Hotel completo no coração de Juazeiro. Estrutura moderna com vista para a cidade.",
+      "rating": 4.8,
+      "price_range": "$$$",
+      "amenities": ["Piscina", "Academia", "Restaurante", "Wi-Fi", "Estacionamento"],
+      "address": "Av. Padre Cícero, 1500 - Centro, Juazeiro do Norte - CE",
+      "opening_hours": {
+        "todos": "Recepção 24h"
+      },
+      "cover_image_url": "https://cdn.guiadoromeiro.com.br/partners/hotel-capa.jpg",
+      "whatsapp": "88997654321",
+      "latitude": -7.2110,
+      "longitude": -39.3100,
+      "is_featured": true,
+      "is_published": true,
+      "created_at": "2026-02-01T10:00:00Z"
+    },
+    {
+      "id": "part-002",
+      "name": "Restaurante Sabor do Sertão",
+      "category": "restaurante",
+      "description": "Comida regional típica do Cariri. Buffet com pratos tradicionais e ambiente climatizado.",
+      "rating": 4.7,
+      "price_range": "$$",
+      "amenities": ["Buffet livre", "Ar-condicionado", "Estacionamento", "Aceita cartão"],
+      "address": "Praça Padre Cícero, 12 - Centro, Juazeiro do Norte - CE",
+      "opening_hours": {
+        "seg-sab": "11h às 15h e 18h às 22h",
+        "dom": "11h às 16h"
+      },
+      "cover_image_url": "https://cdn.guiadoromeiro.com.br/partners/restaurante-capa.jpg",
+      "whatsapp": "88998765432",
+      "latitude": -7.2025,
+      "longitude": -39.3155,
+      "is_featured": true,
+      "is_published": true,
+      "created_at": "2026-02-05T10:00:00Z"
+    }
+  ]
+}

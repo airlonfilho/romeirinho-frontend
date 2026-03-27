@@ -1,0 +1,1314 @@
+{
+    "pipes": [],
+    "interfaces": [
+        {
+            "name": "User",
+            "id": "interface-User-d4821beac0e4a852e513391b7470981c4353fdd95a18628bb68136c8695b489ee15b926e2e5031bc26cf30e1508e0a362c3ee13a06734702b4d15af140e485d5",
+            "file": "src/stories/user.ts",
+            "deprecated": false,
+            "deprecationMessage": "",
+            "type": "interface",
+            "sourceCode": "export interface User {\n  name: string;\n}\n",
+            "properties": [
+                {
+                    "name": "name",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "string",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 2
+                }
+            ],
+            "indexSignatures": [],
+            "kind": 172,
+            "methods": [],
+            "extends": []
+        }
+    ],
+    "injectables": [
+        {
+            "name": "PwaService",
+            "id": "injectable-PwaService-cec2b2f4ceec5630b0d7e5b711ff54e17c492d951a327e3224e95a364fc30d03a9f004a53cd638a7bad8d0535ed9c2c1fa53545922e05a2c51b1576dbbd78525",
+            "file": "src/app/services/pwa.service.ts",
+            "properties": [],
+            "methods": [
+                {
+                    "name": "checkForUpdates",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 20,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "modifierKind": [
+                        123
+                    ]
+                },
+                {
+                    "name": "enforceMobileOnly",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 42,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "modifierKind": [
+                        123
+                    ]
+                },
+                {
+                    "name": "initializeServiceWorker",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 14,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "modifierKind": [
+                        123
+                    ]
+                },
+                {
+                    "name": "installApp",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "Promise<void>",
+                    "typeParameters": [],
+                    "line": 108,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\n\nMétodo para verificar e instalar o app como PWA (para iOS/Android)\n",
+                    "description": "<p>Método para verificar e instalar o app como PWA (para iOS/Android)</p>\n",
+                    "modifierKind": [
+                        134
+                    ]
+                },
+                {
+                    "name": "showDesktopWarning",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 63,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "modifierKind": [
+                        123
+                    ]
+                }
+            ],
+            "deprecated": false,
+            "deprecationMessage": "",
+            "description": "",
+            "rawdescription": "\n",
+            "sourceCode": "import { Injectable } from '@angular/core';\nimport { SwUpdate } from '@angular/service-worker';\n\n@Injectable({\n  providedIn: 'root'\n})\nexport class PwaService {\n  constructor(private swUpdate: SwUpdate) {\n    this.initializeServiceWorker();\n    this.checkForUpdates();\n    this.enforceMobileOnly();\n  }\n\n  private initializeServiceWorker(): void {\n    if (this.swUpdate.isEnabled) {\n      console.log('Service Worker habilitado');\n    }\n  }\n\n  private checkForUpdates(): void {\n    if (!this.swUpdate.isEnabled) {\n      return;\n    }\n\n    // Verificar atualizações a cada 1 hora\n    setInterval(() => {\n      this.swUpdate.checkForUpdate().catch(err => {\n        console.error('Erro ao verificar atualizações do SW:', err);\n      });\n    }, 1000 * 60 * 60);\n\n    // Notificar quando uma atualização estiver disponível\n    this.swUpdate.versionUpdates.subscribe(event => {\n      if (event.type === 'VERSION_READY') {\n        console.log('Nova versão disponível:', event.latestVersion);\n        // Automaticamente recarregar para a nova versão\n        document.location.reload();\n      }\n    });\n  }\n\n  private enforceMobileOnly(): void {\n    const userAgent = navigator.userAgent.toLowerCase();\n    const isMobile =\n      /android|webos|iphone|iPad|ipod|blackberry|iemobile|opera mini/i.test(\n        userAgent\n      ) ||\n      window.innerWidth <= 768;\n\n    // Verificar a cada mudança de orientação/resize\n    window.addEventListener('resize', () => {\n      if (window.innerWidth > 1200) {\n        this.showDesktopWarning();\n      }\n    });\n\n    // Se já estiver em desktop no carregamento\n    if (window.innerWidth > 1200) {\n      this.showDesktopWarning();\n    }\n  }\n\n  private showDesktopWarning(): void {\n    // Adicionar um aviso ao usuário tentando acessar de desktop\n    const warning = document.getElementById('desktop-warning');\n    if (!warning) {\n      const div = document.createElement('div');\n      div.id = 'desktop-warning';\n      div.style.cssText = `\n        position: fixed;\n        top: 0;\n        left: 0;\n        right: 0;\n        bottom: 0;\n        background: rgba(0,0,0,0.8);\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        z-index: 9999;\n        backdrop-filter: blur(5px);\n      `;\n      div.innerHTML = `\n        <div style=\"\n          background: white;\n          padding: 30px;\n          border-radius: 10px;\n          text-align: center;\n          max-width: 300px;\n        \">\n          <h2 style=\"margin: 0 0 15px 0; color: #1976d2;\">\n            📱 Aplicativo Mobile\n          </h2>\n          <p style=\"margin: 0; color: #666; font-size: 16px;\">\n            Este aplicativo foi otimizado exclusivamente para dispositivos móveis.\n          </p>\n          <p style=\"margin: 15px 0 0 0; color: #999; font-size: 14px;\">\n            Por favor, acesse em um smartphone ou tablet.\n          </p>\n        </div>\n      `;\n      document.body.appendChild(div);\n    }\n  }\n\n  /**\n   * Método para verificar e instalar o app como PWA (para iOS/Android)\n   */\n  async installApp(): Promise<void> {\n    // Este método pode ser chamado ao clicar em um botão \"Instalar\"\n    try {\n      const deferredPrompt = (window as any).deferredPrompt;\n      if (deferredPrompt) {\n        deferredPrompt.prompt();\n        const { outcome } = await deferredPrompt.userChoice;\n        console.log(`User response to the install prompt: ${outcome}`);\n      }\n    } catch (error) {\n      console.error('Erro ao instalar PWA:', error);\n    }\n  }\n}\n",
+            "constructorObj": {
+                "name": "constructor",
+                "description": "",
+                "deprecated": false,
+                "deprecationMessage": "",
+                "args": [
+                    {
+                        "name": "swUpdate",
+                        "type": "SwUpdate",
+                        "optional": false,
+                        "dotDotDotToken": false,
+                        "deprecated": false,
+                        "deprecationMessage": ""
+                    }
+                ],
+                "line": 7,
+                "jsdoctags": [
+                    {
+                        "name": "swUpdate",
+                        "type": "SwUpdate",
+                        "optional": false,
+                        "dotDotDotToken": false,
+                        "deprecated": false,
+                        "deprecationMessage": "",
+                        "tagName": {
+                            "text": "param"
+                        }
+                    }
+                ]
+            },
+            "extends": [],
+            "type": "injectable"
+        }
+    ],
+    "guards": [],
+    "interceptors": [],
+    "classes": [
+        {
+            "name": "PwaUtils",
+            "id": "class-PwaUtils-2d31b92969837c68cdb619a914095ed580f4fb8b94b929a47f18925118c9c56318e38e9955f3799357c879771d237df28cca520adccee26d7127b5bf7acbf3a9",
+            "file": "src/app/utils/pwa.utils.ts",
+            "deprecated": false,
+            "deprecationMessage": "",
+            "type": "class",
+            "sourceCode": "export class PwaUtils {\n  /**\n   * Verifica se o app é um PWA instalado\n   */\n  static isInstalledPwa(): boolean {\n    return window.matchMedia('(display-mode: standalone)').matches ||\n           (window.navigator as any).standalone === true ||\n           document.referrer.includes('android-app://');\n  }\n\n  /**\n   * Verifica se é um dispositivo mobile\n   */\n  static isMobile(): boolean {\n    const userAgent = navigator.userAgent.toLowerCase();\n    return /android|webos|iphone|iPad|ipod|blackberry|iemobile|opera mini/i.test(\n      userAgent\n    );\n  }\n\n  /**\n   * Verifica suporte a PWA\n   */\n  static isPwaSupported(): boolean {\n    return 'serviceWorker' in navigator && 'caches' in window;\n  }\n\n  /**\n   * Obter informações do app instalado\n   */\n  static getAppInfo(): {\n    isInstalled: boolean;\n    isPwa: boolean;\n    isIos: boolean;\n    isAndroid: boolean;\n  } {\n    const userAgent = navigator.userAgent.toLowerCase();\n    return {\n      isInstalled: this.isInstalledPwa(),\n      isPwa: this.isPwaSupported(),\n      isIos: /iphone|ipad|ipod/.test(userAgent),\n      isAndroid: /android/.test(userAgent),\n    };\n  }\n\n  /**\n   * Verificar se o navegador está online\n   */\n  static isOnline(): boolean {\n    return navigator.onLine;\n  }\n\n  /**\n   * Aguardar por conexão online\n   */\n  static async waitForOnline(timeout: number = 30000): Promise<boolean> {\n    if (this.isOnline()) {\n      return true;\n    }\n\n    return new Promise((resolve) => {\n      const handleOnline = () => {\n        window.removeEventListener('online', handleOnline);\n        resolve(true);\n      };\n\n      const timer = setTimeout(() => {\n        window.removeEventListener('online', handleOnline);\n        resolve(false);\n      }, timeout);\n\n      window.addEventListener('online', handleOnline);\n\n      // Verificar a cada 5 segundos\n      const interval = setInterval(() => {\n        if (navigator.onLine) {\n          clearInterval(interval);\n          clearTimeout(timer);\n          handleOnline();\n        }\n      }, 5000);\n    });\n  }\n\n  /**\n   * Limpar cache do Service Worker\n   */\n  static async clearCache(): Promise<void> {\n    if ('caches' in window) {\n      const cacheNames = await caches.keys();\n      return Promise.all(\n        cacheNames.map(cacheName => caches.delete(cacheName))\n      ).then(() => {});\n    }\n  }\n\n  /**\n   * Obter espaço de storage disponível\n   */\n  static async getStorageEstimate(): Promise<{\n    usage: number;\n    quota: number;\n    percentage: number;\n  } | null> {\n    if ('storage' in navigator && 'estimate' in navigator.storage) {\n      try {\n        const estimate = await navigator.storage.estimate();\n        return {\n          usage: estimate.usage || 0,\n          quota: estimate.quota || 0,\n          percentage: estimate.quota\n            ? (estimate.usage || 0) / estimate.quota\n            : 0,\n        };\n      } catch (error) {\n        console.error('Erro ao obter estimativa de storage:', error);\n      }\n    }\n    return null;\n  }\n\n  /**\n   * Solicitar permissão de storage persistente\n   */\n  static async requestPersistentStorage(): Promise<boolean> {\n    if ('storage' in navigator && 'persist' in navigator.storage) {\n      try {\n        return await navigator.storage.persist();\n      } catch (error) {\n        console.error('Erro ao solicitar storage persistente:', error);\n        return false;\n      }\n    }\n    return false;\n  }\n\n  /**\n   * Verificar se o app está em modo standalone (instalado)\n   */\n  static isStandalone(): boolean {\n    return this.isInstalledPwa();\n  }\n\n  /**\n   * Log de informações úteis para debug\n   */\n  static logDebugInfo(): void {\n    console.log('=== PWA Debug Info ===');\n    console.log('App Info:', this.getAppInfo());\n    console.log('Está Online:', this.isOnline());\n    console.log('Service Worker Suportado:', 'serviceWorker' in navigator);\n    console.log('Cache API Suportado:', 'caches' in window);\n    console.log('User Agent:', navigator.userAgent);\n    console.log('Dimensões da Tela:', {\n      width: window.innerWidth,\n      height: window.innerHeight,\n    });\n  }\n}\n",
+            "inputsClass": [],
+            "outputsClass": [],
+            "properties": [],
+            "description": "<p>Utilitários para PWA\nFunções auxiliares para trabalhar com PWA e Service Worker</p>\n",
+            "rawdescription": "\n\nUtilitários para PWA\nFunções auxiliares para trabalhar com PWA e Service Worker\n",
+            "methods": [
+                {
+                    "name": "clearCache",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "Promise<void>",
+                    "typeParameters": [],
+                    "line": 93,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\n\nLimpar cache do Service Worker\n",
+                    "description": "<p>Limpar cache do Service Worker</p>\n",
+                    "modifierKind": [
+                        126,
+                        134
+                    ]
+                },
+                {
+                    "name": "getAppInfo",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "literal type",
+                    "typeParameters": [],
+                    "line": 36,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\n\nObter informações do app instalado\n",
+                    "description": "<p>Obter informações do app instalado</p>\n",
+                    "modifierKind": [
+                        126
+                    ]
+                },
+                {
+                    "name": "getStorageEstimate",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "Promise<literal type | null>",
+                    "typeParameters": [],
+                    "line": 105,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\n\nObter espaço de storage disponível\n",
+                    "description": "<p>Obter espaço de storage disponível</p>\n",
+                    "modifierKind": [
+                        126,
+                        134
+                    ]
+                },
+                {
+                    "name": "isInstalledPwa",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "boolean",
+                    "typeParameters": [],
+                    "line": 10,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\n\nVerifica se o app é um PWA instalado\n",
+                    "description": "<p>Verifica se o app é um PWA instalado</p>\n",
+                    "modifierKind": [
+                        126
+                    ]
+                },
+                {
+                    "name": "isMobile",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "boolean",
+                    "typeParameters": [],
+                    "line": 19,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\n\nVerifica se é um dispositivo mobile\n",
+                    "description": "<p>Verifica se é um dispositivo mobile</p>\n",
+                    "modifierKind": [
+                        126
+                    ]
+                },
+                {
+                    "name": "isOnline",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "boolean",
+                    "typeParameters": [],
+                    "line": 54,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\n\nVerificar se o navegador está online\n",
+                    "description": "<p>Verificar se o navegador está online</p>\n",
+                    "modifierKind": [
+                        126
+                    ]
+                },
+                {
+                    "name": "isPwaSupported",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "boolean",
+                    "typeParameters": [],
+                    "line": 29,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\n\nVerifica suporte a PWA\n",
+                    "description": "<p>Verifica suporte a PWA</p>\n",
+                    "modifierKind": [
+                        126
+                    ]
+                },
+                {
+                    "name": "isStandalone",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "boolean",
+                    "typeParameters": [],
+                    "line": 145,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\n\nVerificar se o app está em modo standalone (instalado)\n",
+                    "description": "<p>Verificar se o app está em modo standalone (instalado)</p>\n",
+                    "modifierKind": [
+                        126
+                    ]
+                },
+                {
+                    "name": "logDebugInfo",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 152,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\n\nLog de informações úteis para debug\n",
+                    "description": "<p>Log de informações úteis para debug</p>\n",
+                    "modifierKind": [
+                        126
+                    ]
+                },
+                {
+                    "name": "requestPersistentStorage",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "Promise<boolean>",
+                    "typeParameters": [],
+                    "line": 130,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\n\nSolicitar permissão de storage persistente\n",
+                    "description": "<p>Solicitar permissão de storage persistente</p>\n",
+                    "modifierKind": [
+                        126,
+                        134
+                    ]
+                },
+                {
+                    "name": "waitForOnline",
+                    "args": [
+                        {
+                            "name": "timeout",
+                            "type": "number",
+                            "optional": false,
+                            "dotDotDotToken": false,
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "defaultValue": "30000"
+                        }
+                    ],
+                    "optional": false,
+                    "returnType": "Promise<boolean>",
+                    "typeParameters": [],
+                    "line": 61,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\n\nAguardar por conexão online\n",
+                    "description": "<p>Aguardar por conexão online</p>\n",
+                    "modifierKind": [
+                        126,
+                        134
+                    ],
+                    "jsdoctags": [
+                        {
+                            "name": "timeout",
+                            "type": "number",
+                            "optional": false,
+                            "dotDotDotToken": false,
+                            "deprecated": false,
+                            "deprecationMessage": "",
+                            "defaultValue": "30000",
+                            "tagName": {
+                                "text": "param"
+                            }
+                        }
+                    ]
+                }
+            ],
+            "indexSignatures": [],
+            "extends": [],
+            "hostBindings": [],
+            "hostListeners": []
+        }
+    ],
+    "directives": [],
+    "components": [
+        {
+            "name": "App",
+            "id": "component-App-0d64f195cb317a2a78307e028d4c6db556b8f2e574e90830975ff314223bd11187e419574eb81df06db3c5eb542d26ea65559e8736207966876b578c400ff599",
+            "file": "src/app/app.ts",
+            "encapsulation": [],
+            "entryComponents": [],
+            "inputs": [],
+            "outputs": [],
+            "providers": [],
+            "selector": "app-root",
+            "styleUrls": [],
+            "styles": [],
+            "templateUrl": [
+                "./app.html"
+            ],
+            "viewProviders": [],
+            "hostDirectives": [],
+            "inputsClass": [],
+            "outputsClass": [],
+            "propertiesClass": [
+                {
+                    "name": "LucideBell",
+                    "defaultValue": "Bell",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "unknown",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 18,
+                    "modifierKind": [
+                        148
+                    ]
+                },
+                {
+                    "name": "LucideMapPin",
+                    "defaultValue": "MapPin",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "unknown",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 19,
+                    "modifierKind": [
+                        148
+                    ]
+                },
+                {
+                    "name": "LucideMessageCircle",
+                    "defaultValue": "MessageCircle",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "unknown",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 20,
+                    "modifierKind": [
+                        148
+                    ]
+                },
+                {
+                    "name": "LucideNavigation",
+                    "defaultValue": "Navigation",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "unknown",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 21,
+                    "modifierKind": [
+                        148
+                    ]
+                },
+                {
+                    "name": "LucideShare2",
+                    "defaultValue": "Share2",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "unknown",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 22,
+                    "modifierKind": [
+                        148
+                    ]
+                },
+                {
+                    "name": "title",
+                    "defaultValue": "signal('Romeirinho')",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "unknown",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 16,
+                    "modifierKind": [
+                        124,
+                        148
+                    ]
+                }
+            ],
+            "methodsClass": [
+                {
+                    "name": "ngOnInit",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 26,
+                    "deprecated": false,
+                    "deprecationMessage": ""
+                }
+            ],
+            "deprecated": false,
+            "deprecationMessage": "",
+            "hostBindings": [],
+            "hostListeners": [],
+            "standalone": false,
+            "imports": [
+                {
+                    "name": "ButtonComponent",
+                    "type": "component"
+                },
+                {
+                    "name": "PwaInstallComponent",
+                    "type": "component"
+                },
+                {
+                    "name": "RouterOutlet"
+                },
+                {
+                    "name": "LucideAngularModule",
+                    "type": "module"
+                }
+            ],
+            "description": "",
+            "rawdescription": "\n",
+            "type": "component",
+            "sourceCode": "import { Component, OnInit, signal } from '@angular/core';\nimport { RouterOutlet } from '@angular/router';\nimport { PwaService } from './services/pwa.service';\nimport { PwaInstallComponent } from './components/pwa/pwa-install.component';\nimport { ButtonComponent } from './components/button/button.component';\nimport { LucideAngularModule, Bell, MapPin, MessageCircle, Navigation, Share2 } from 'lucide-angular';\nimport { PwaUtils } from './utils/pwa.utils';\n\n@Component({\n  selector: 'app-root',\n  imports: [ButtonComponent, PwaInstallComponent, RouterOutlet, LucideAngularModule],\n  templateUrl: './app.html',\n  styleUrl: './app.scss'\n})\nexport class App implements OnInit {\n  protected readonly title = signal('Romeirinho');\n\n  readonly LucideBell = Bell;\n  readonly LucideMapPin = MapPin;\n  readonly LucideMessageCircle = MessageCircle;\n  readonly LucideNavigation = Navigation;\n  readonly LucideShare2 = Share2;\n\n  constructor(private pwaService: PwaService) {}\n\n  ngOnInit(): void {\n    // O PwaService é inicializado automaticamente via constructor\n    // mas podemos chamar métodos específicos aqui se necessário\n\n    if (PwaUtils.isInstalledPwa()) {\n      console.log('App está instalado como PWA!');\n    }\n  }\n}\n\n",
+            "styleUrl": "./app.scss",
+            "assetsDirs": [],
+            "styleUrlsData": "",
+            "stylesData": "",
+            "constructorObj": {
+                "name": "constructor",
+                "description": "",
+                "deprecated": false,
+                "deprecationMessage": "",
+                "args": [
+                    {
+                        "name": "pwaService",
+                        "type": "PwaService",
+                        "optional": false,
+                        "dotDotDotToken": false,
+                        "deprecated": false,
+                        "deprecationMessage": ""
+                    }
+                ],
+                "line": 22,
+                "jsdoctags": [
+                    {
+                        "name": "pwaService",
+                        "type": "PwaService",
+                        "optional": false,
+                        "dotDotDotToken": false,
+                        "deprecated": false,
+                        "deprecationMessage": "",
+                        "tagName": {
+                            "text": "param"
+                        }
+                    }
+                ]
+            },
+            "extends": [],
+            "implements": [
+                "OnInit"
+            ],
+            "templateData": "<app-pwa-install></app-pwa-install>\n\n<main class=\"buttons-showcase\">\n\t<app-button variant=\"primary\" [icon]=\"LucideBell\">\n\t\t<span>Ativar Lembrete</span>\n\t</app-button>\n\n\t<app-button variant=\"secondary\" [icon]=\"LucideMapPin\">\n\t\t<span>Como Chegar</span>\n\t</app-button>\n\n\t<app-button variant=\"primary\" [icon]=\"LucideNavigation\">\n\t\t<span>Abrir no maps</span>\n\t</app-button>\n\n\t<div class=\"buttons-row\">\n\t\t<app-button variant=\"whatsapp\" [icon]=\"LucideMessageCircle\" [fullWidth]=\"false\">\n\t\t<span>WhatsApp</span>\n\t</app-button>\n\n\t<app-button variant=\"secondary\" [icon]=\"LucideNavigation\" [fullWidth]=\"false\">\n\t\t<span>Abrir no Maps</span>\n\t</app-button>\n\n\t</div>\n\n\t<div class=\"buttons-icons-row\">\n\t\t<!-- Novo: Apenas o ícone com fundo (Primary) -->\n\t<app-button variant=\"primary\" [icon]=\"LucideShare2\" \n\t[iconOnly]=\"true\" [fullWidth]=\"false\"></app-button>\n\n\t<!-- Novo: Apenas o ícone SEM fundo (Ghost) -->\n\t<app-button variant=\"ghost\" \n\t[icon]=\"LucideShare2\" [iconOnly]=\"true\" [fullWidth]=\"false\"></app-button>\n\n\t<app-button variant=\"secondary\" [icon]=\"LucideShare2\" \n\t[iconOnly]=\"true\" [fullWidth]=\"false\"></app-button>\n\t\n\t</div>\n</main>\n\n<router-outlet />\n"
+        },
+        {
+            "name": "ButtonComponent",
+            "id": "component-ButtonComponent-d7bf0323e6da130e2609e2af0117b4a8d7cd874132206af50bf43dfc37044485fe50f2867ea76525730dd195b9b95a43802a12dadc6ad5cd7bf2faa07f19f0da",
+            "file": "src/stories/button.component.ts",
+            "encapsulation": [],
+            "entryComponents": [],
+            "inputs": [],
+            "outputs": [],
+            "providers": [],
+            "selector": "storybook-button",
+            "styleUrls": [
+                "./button.css"
+            ],
+            "styles": [],
+            "template": " <button  type=\"button\"\n  (click)=\"onClick.emit($event)\"\n  [ngClass]=\"classes\"\n  [ngStyle]=\"{ 'background-color': backgroundColor }\"\n>\n  {{ label }}\n</button>",
+            "templateUrl": [],
+            "viewProviders": [],
+            "hostDirectives": [],
+            "inputsClass": [
+                {
+                    "name": "backgroundColor",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\nWhat background color to use",
+                    "description": "<p>What background color to use</p>\n",
+                    "line": 25,
+                    "type": "string",
+                    "decorators": []
+                },
+                {
+                    "name": "label",
+                    "defaultValue": "'Button'",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "jsdoctags": [
+                        {
+                            "pos": 760,
+                            "end": 773,
+                            "kind": 328,
+                            "id": 0,
+                            "flags": 16842752,
+                            "modifierFlagsCache": 0,
+                            "transformFlags": 0,
+                            "tagName": {
+                                "pos": 761,
+                                "end": 769,
+                                "kind": 80,
+                                "id": 0,
+                                "flags": 16842752,
+                                "transformFlags": 0,
+                                "escapedText": "required"
+                            },
+                            "comment": ""
+                        }
+                    ],
+                    "rawdescription": "\n\nButton contents\n\n",
+                    "description": "<p>Button contents</p>\n",
+                    "line": 37,
+                    "type": "string",
+                    "decorators": []
+                },
+                {
+                    "name": "primary",
+                    "defaultValue": "false",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\nIs this the principal call to action on the page?",
+                    "description": "<p>Is this the principal call to action on the page?</p>\n",
+                    "line": 21,
+                    "type": "boolean",
+                    "decorators": []
+                },
+                {
+                    "name": "size",
+                    "defaultValue": "'medium'",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\nHow large should the button be?",
+                    "description": "<p>How large should the button be?</p>\n",
+                    "line": 29,
+                    "type": "\"small\" | \"medium\" | \"large\"",
+                    "decorators": []
+                }
+            ],
+            "outputsClass": [
+                {
+                    "name": "onClick",
+                    "defaultValue": "new EventEmitter<Event>()",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "rawdescription": "\nOptional click handler",
+                    "description": "<p>Optional click handler</p>\n",
+                    "line": 41,
+                    "type": "EventEmitter"
+                }
+            ],
+            "propertiesClass": [],
+            "methodsClass": [],
+            "deprecated": false,
+            "deprecationMessage": "",
+            "hostBindings": [],
+            "hostListeners": [],
+            "standalone": true,
+            "imports": [
+                {
+                    "name": "CommonModule",
+                    "type": "module"
+                }
+            ],
+            "description": "",
+            "rawdescription": "\n",
+            "type": "component",
+            "sourceCode": "import { CommonModule } from '@angular/common';\nimport { Component, Input, Output, EventEmitter } from '@angular/core';\n\n@Component({\n  selector: 'storybook-button',\n  standalone: true,\n  imports: [CommonModule],\n  template: ` <button\n  type=\"button\"\n  (click)=\"onClick.emit($event)\"\n  [ngClass]=\"classes\"\n  [ngStyle]=\"{ 'background-color': backgroundColor }\"\n>\n  {{ label }}\n</button>`,\n  styleUrls: ['./button.css'],\n})\nexport class ButtonComponent {\n  /** Is this the principal call to action on the page? */\n  @Input()\n  primary = false;\n\n  /** What background color to use */\n  @Input()\n  backgroundColor?: string;\n\n  /** How large should the button be? */\n  @Input()\n  size: 'small' | 'medium' | 'large' = 'medium';\n\n  /**\n   * Button contents\n   *\n   * @required\n   */\n  @Input()\n  label = 'Button';\n\n  /** Optional click handler */\n  @Output()\n  onClick = new EventEmitter<Event>();\n\n  public get classes(): string[] {\n    const mode = this.primary ? 'storybook-button--primary' : 'storybook-button--secondary';\n\n    return ['storybook-button', `storybook-button--${this.size}`, mode];\n  }\n}\n",
+            "assetsDirs": [],
+            "styleUrlsData": [
+                {
+                    "data": ".storybook-button {\n  display: inline-block;\n  cursor: pointer;\n  border: 0;\n  border-radius: 3em;\n  font-weight: 700;\n  line-height: 1;\n  font-family: 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;\n}\n.storybook-button--primary {\n  background-color: #555ab9;\n  color: white;\n}\n.storybook-button--secondary {\n  box-shadow: rgba(0, 0, 0, 0.15) 0px 0px 0px 1px inset;\n  background-color: transparent;\n  color: #333;\n}\n.storybook-button--small {\n  padding: 10px 16px;\n  font-size: 12px;\n}\n.storybook-button--medium {\n  padding: 11px 20px;\n  font-size: 14px;\n}\n.storybook-button--large {\n  padding: 12px 24px;\n  font-size: 16px;\n}\n",
+                    "styleUrl": "./button.css"
+                }
+            ],
+            "stylesData": "",
+            "extends": [],
+            "accessors": {
+                "classes": {
+                    "name": "classes",
+                    "getSignature": {
+                        "name": "classes",
+                        "type": "[]",
+                        "returnType": "string[]",
+                        "line": 43
+                    }
+                }
+            }
+        },
+        {
+            "name": "ButtonComponent",
+            "id": "component-ButtonComponent-af0792a7a671d3d8387a729f1504da86dc0a2aad1603fab7e1339caad5c450d8addf0d8e3d51964176ab76e174dd67bc4652a31dcec506806d1694aa7051e64f-1",
+            "file": "src/app/components/button/button.component.ts",
+            "encapsulation": [],
+            "entryComponents": [],
+            "inputs": [],
+            "outputs": [],
+            "providers": [],
+            "selector": "app-button",
+            "styleUrls": [],
+            "styles": [],
+            "templateUrl": [
+                "./button.component.html"
+            ],
+            "viewProviders": [],
+            "hostDirectives": [],
+            "inputsClass": [
+                {
+                    "name": "disabled",
+                    "defaultValue": "false",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "line": 17,
+                    "type": "boolean",
+                    "decorators": []
+                },
+                {
+                    "name": "fullWidth",
+                    "defaultValue": "true",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "line": 18,
+                    "type": "boolean",
+                    "decorators": []
+                },
+                {
+                    "name": "icon",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "line": 22,
+                    "type": "any",
+                    "decorators": []
+                },
+                {
+                    "name": "iconOnly",
+                    "defaultValue": "false",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "line": 19,
+                    "type": "boolean",
+                    "decorators": []
+                },
+                {
+                    "name": "type",
+                    "defaultValue": "'button'",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "line": 16,
+                    "type": "\"button\" | \"submit\" | \"reset\"",
+                    "decorators": []
+                },
+                {
+                    "name": "variant",
+                    "defaultValue": "'primary'",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "line": 15,
+                    "type": "ButtonVariant",
+                    "decorators": []
+                }
+            ],
+            "outputsClass": [],
+            "propertiesClass": [],
+            "methodsClass": [],
+            "deprecated": false,
+            "deprecationMessage": "",
+            "hostBindings": [],
+            "hostListeners": [],
+            "standalone": true,
+            "imports": [
+                {
+                    "name": "CommonModule",
+                    "type": "module"
+                },
+                {
+                    "name": "LucideAngularModule",
+                    "type": "module"
+                }
+            ],
+            "description": "",
+            "rawdescription": "\n",
+            "type": "component",
+            "sourceCode": "import { CommonModule } from '@angular/common';\nimport { Component, Input, Type } from '@angular/core';\nimport { LucideAngularModule } from 'lucide-angular';\n\ntype ButtonVariant = 'primary' | 'secondary' | 'whatsapp' | 'ghost';\n\n@Component({\n  selector: 'app-button',\n  standalone: true,\n  imports: [CommonModule, LucideAngularModule],\n  templateUrl: './button.component.html',\n  styleUrl: './button.component.scss'\n})\nexport class ButtonComponent {\n  @Input() variant: ButtonVariant = 'primary';\n  @Input() type: 'button' | 'submit' | 'reset' = 'button';\n  @Input() disabled = false;\n  @Input() fullWidth = true;\n  @Input() iconOnly = false;\n  \n  // Opcional: passa o componente de ícone do Lucide (type do componente Angular)\n  @Input() icon?: any;\n}\n",
+            "styleUrl": "./button.component.scss",
+            "assetsDirs": [],
+            "styleUrlsData": "",
+            "stylesData": "",
+            "extends": [],
+            "isDuplicate": true,
+            "duplicateId": 1,
+            "duplicateName": "ButtonComponent-1",
+            "templateData": "<button\n  [type]=\"type\"\n  [disabled]=\"disabled\"\n  class=\"app-button\"\n  [class.app-button--primary]=\"variant === 'primary'\"\n  [class.app-button--secondary]=\"variant === 'secondary'\"\n  [class.app-button--whatsapp]=\"variant === 'whatsapp'\"\n  [class.app-button--ghost]=\"variant === 'ghost'\"\n  [class.app-button--full-width]=\"fullWidth\"\n  [class.app-button--icon-only]=\"iconOnly\"\n>\n  <span *ngIf=\"icon\" class=\"button-icon\">\n    <!-- Renderizador dinâmico para o componente de ícone do Lucide -->\n    <lucide-icon [img]=\"icon\" [strokeWidth]=\"2\" [size]=\"iconOnly ? 24 : 20\"></lucide-icon>\n  </span>\n  <ng-content *ngIf=\"!iconOnly\"></ng-content>\n</button>\n"
+        },
+        {
+            "name": "HeaderComponent",
+            "id": "component-HeaderComponent-48b9abe37706bc42f20cfa97ed9f943678344ea7d254c0c82183c657750c2191b43486fe730c778627b2ea6aa0e2f33a7abcf3ce08b68ad18b062ad99ea97acb",
+            "file": "src/stories/header.component.ts",
+            "encapsulation": [],
+            "entryComponents": [],
+            "inputs": [],
+            "outputs": [],
+            "providers": [],
+            "selector": "storybook-header",
+            "styleUrls": [
+                "./header.css"
+            ],
+            "styles": [],
+            "template": "<header>  <div class=\"storybook-header\">\n    <div>\n      <svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\">\n        <g fill=\"none\" fillRule=\"evenodd\">\n          <path\n            d=\"M10 0h12a10 10 0 0110 10v12a10 10 0 01-10 10H10A10 10 0 010 22V10A10 10 0 0110 0z\"\n            fill=\"#FFF\"\n          />\n          <path\n            d=\"M5.3 10.6l10.4 6v11.1l-10.4-6v-11zm11.4-6.2l9.7 5.5-9.7 5.6V4.4z\"\n            fill=\"#555AB9\"\n          />\n          <path d=\"M27.2 10.6v11.2l-10.5 6V16.5l10.5-6zM15.7 4.4v11L6 10l9.7-5.5z\" fill=\"#91BAF8\" />\n        </g>\n      </svg>\n      <h1>Acme</h1>\n    </div>\n    <div>\n      <div *ngIf=\"user\">\n        <span class=\"welcome\">\n          Welcome, <b>{{ user.name }}</b\n          >!\n        </span>\n        <storybook-button\n          *ngIf=\"user\"\n          size=\"small\"\n          (onClick)=\"onLogout.emit($event)\"\n          label=\"Log out\"\n        ></storybook-button>\n      </div>\n      <div *ngIf=\"!user\">\n        <storybook-button\n          *ngIf=\"!user\"\n          size=\"small\"\n          class=\"margin-left\"\n          (onClick)=\"onLogin.emit($event)\"\n          label=\"Log in\"\n        ></storybook-button>\n        <storybook-button\n          *ngIf=\"!user\"\n          size=\"small\"\n          [primary]=\"true\"\n          class=\"margin-left\"\n          (onClick)=\"onCreateAccount.emit($event)\"\n          label=\"Sign up\"\n        ></storybook-button>\n      </div>\n    </div>\n  </div>\n</header>",
+            "templateUrl": [],
+            "viewProviders": [],
+            "hostDirectives": [],
+            "inputsClass": [
+                {
+                    "name": "user",
+                    "defaultValue": "null",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "line": 66,
+                    "type": "User | null",
+                    "decorators": []
+                }
+            ],
+            "outputsClass": [
+                {
+                    "name": "onCreateAccount",
+                    "defaultValue": "new EventEmitter<Event>()",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "line": 75,
+                    "type": "EventEmitter"
+                },
+                {
+                    "name": "onLogin",
+                    "defaultValue": "new EventEmitter<Event>()",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "line": 69,
+                    "type": "EventEmitter"
+                },
+                {
+                    "name": "onLogout",
+                    "defaultValue": "new EventEmitter<Event>()",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "line": 72,
+                    "type": "EventEmitter"
+                }
+            ],
+            "propertiesClass": [],
+            "methodsClass": [],
+            "deprecated": false,
+            "deprecationMessage": "",
+            "hostBindings": [],
+            "hostListeners": [],
+            "standalone": true,
+            "imports": [
+                {
+                    "name": "CommonModule",
+                    "type": "module"
+                },
+                {
+                    "name": "ButtonComponent",
+                    "type": "component"
+                }
+            ],
+            "description": "",
+            "rawdescription": "\n",
+            "type": "component",
+            "sourceCode": "import { Component, Input, Output, EventEmitter } from '@angular/core';\nimport { CommonModule } from '@angular/common';\n\nimport { ButtonComponent } from './button.component';\nimport type { User } from './user';\n\n@Component({\n  selector: 'storybook-header',\n  standalone: true,\n  imports: [CommonModule, ButtonComponent],\n  template: `<header>\n  <div class=\"storybook-header\">\n    <div>\n      <svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\">\n        <g fill=\"none\" fillRule=\"evenodd\">\n          <path\n            d=\"M10 0h12a10 10 0 0110 10v12a10 10 0 01-10 10H10A10 10 0 010 22V10A10 10 0 0110 0z\"\n            fill=\"#FFF\"\n          />\n          <path\n            d=\"M5.3 10.6l10.4 6v11.1l-10.4-6v-11zm11.4-6.2l9.7 5.5-9.7 5.6V4.4z\"\n            fill=\"#555AB9\"\n          />\n          <path d=\"M27.2 10.6v11.2l-10.5 6V16.5l10.5-6zM15.7 4.4v11L6 10l9.7-5.5z\" fill=\"#91BAF8\" />\n        </g>\n      </svg>\n      <h1>Acme</h1>\n    </div>\n    <div>\n      <div *ngIf=\"user\">\n        <span class=\"welcome\">\n          Welcome, <b>{{ user.name }}</b\n          >!\n        </span>\n        <storybook-button\n          *ngIf=\"user\"\n          size=\"small\"\n          (onClick)=\"onLogout.emit($event)\"\n          label=\"Log out\"\n        ></storybook-button>\n      </div>\n      <div *ngIf=\"!user\">\n        <storybook-button\n          *ngIf=\"!user\"\n          size=\"small\"\n          class=\"margin-left\"\n          (onClick)=\"onLogin.emit($event)\"\n          label=\"Log in\"\n        ></storybook-button>\n        <storybook-button\n          *ngIf=\"!user\"\n          size=\"small\"\n          [primary]=\"true\"\n          class=\"margin-left\"\n          (onClick)=\"onCreateAccount.emit($event)\"\n          label=\"Sign up\"\n        ></storybook-button>\n      </div>\n    </div>\n  </div>\n</header>`,\n  styleUrls: ['./header.css'],\n})\nexport class HeaderComponent {\n  @Input()\n  user: User | null = null;\n\n  @Output()\n  onLogin = new EventEmitter<Event>();\n\n  @Output()\n  onLogout = new EventEmitter<Event>();\n\n  @Output()\n  onCreateAccount = new EventEmitter<Event>();\n}\n",
+            "assetsDirs": [],
+            "styleUrlsData": [
+                {
+                    "data": ".storybook-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  border-bottom: 1px solid rgba(0, 0, 0, 0.1);\n  padding: 15px 20px;\n  font-family: 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;\n}\n\n.storybook-header svg {\n  display: inline-block;\n  vertical-align: top;\n}\n\n.storybook-header h1 {\n  display: inline-block;\n  vertical-align: top;\n  margin: 6px 0 6px 10px;\n  font-weight: 700;\n  font-size: 20px;\n  line-height: 1;\n}\n\n.storybook-header button + button {\n  margin-left: 10px;\n}\n\n.storybook-header .welcome {\n  margin-right: 10px;\n  color: #333;\n  font-size: 14px;\n}\n",
+                    "styleUrl": "./header.css"
+                }
+            ],
+            "stylesData": "",
+            "extends": []
+        },
+        {
+            "name": "PageComponent",
+            "id": "component-PageComponent-21dd6eb370b4983b5c21c84d40e6f54d266a9d9af9889e6e76b35c43058bd53b3e451bad089d5adf4bea46647ba10265a2fa8cb15630398e75636307d4817fc6",
+            "file": "src/stories/page.component.ts",
+            "encapsulation": [],
+            "entryComponents": [],
+            "inputs": [],
+            "outputs": [],
+            "providers": [],
+            "selector": "storybook-page",
+            "styleUrls": [
+                "./page.css"
+            ],
+            "styles": [],
+            "template": "<article>  <storybook-header\n    [user]=\"user\"\n    (onLogout)=\"doLogout()\"\n    (onLogin)=\"doLogin()\"\n    (onCreateAccount)=\"doCreateAccount()\"\n  ></storybook-header>\n  <section class=\"storybook-page\">\n    <h2>Pages in Storybook</h2>\n    <p>\n      We recommend building UIs with a\n      <a href=\"https://componentdriven.org\" target=\"_blank\" rel=\"noopener noreferrer\">\n        <strong>component-driven</strong>\n      </a>\n      process starting with atomic components and ending with pages.\n    </p>\n    <p>\n      Render pages with mock data. This makes it easy to build and review page states without\n      needing to navigate to them in your app. Here are some handy patterns for managing page data\n      in Storybook:\n    </p>\n    <ul>\n      <li>\n        Use a higher-level connected component. Storybook helps you compose such data from the\n        \"args\" of child component stories\n      </li>\n      <li>\n        Assemble data in the page component from your services. You can mock these services out\n        using Storybook.\n      </li>\n    </ul>\n    <p>\n      Get a guided tutorial on component-driven development at\n      <a href=\"https://storybook.js.org/tutorials/\" target=\"_blank\" rel=\"noopener noreferrer\">\n        Storybook tutorials\n      </a>\n      . Read more in the\n      <a href=\"https://storybook.js.org/docs\" target=\"_blank\" rel=\"noopener noreferrer\"> docs </a>\n      .\n    </p>\n    <div class=\"tip-wrapper\">\n      <span class=\"tip\">Tip</span> Adjust the width of the canvas with the\n      <svg width=\"10\" height=\"10\" viewBox=\"0 0 12 12\" xmlns=\"http://www.w3.org/2000/svg\">\n        <g fill=\"none\" fillRule=\"evenodd\">\n          <path\n            d=\"M1.5 5.2h4.8c.3 0 .5.2.5.4v5.1c-.1.2-.3.3-.4.3H1.4a.5.5 0 01-.5-.4V5.7c0-.3.2-.5.5-.5zm0-2.1h6.9c.3 0 .5.2.5.4v7a.5.5 0 01-1 0V4H1.5a.5.5 0 010-1zm0-2.1h9c.3 0 .5.2.5.4v9.1a.5.5 0 01-1 0V2H1.5a.5.5 0 010-1zm4.3 5.2H2V10h3.8V6.2z\"\n            id=\"a\"\n            fill=\"#999\"\n          />\n        </g>\n      </svg>\n      Viewports addon in the toolbar\n    </div>\n  </section>\n</article>",
+            "templateUrl": [],
+            "viewProviders": [],
+            "hostDirectives": [],
+            "inputsClass": [],
+            "outputsClass": [],
+            "propertiesClass": [
+                {
+                    "name": "user",
+                    "defaultValue": "null",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "User | null",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 69
+                }
+            ],
+            "methodsClass": [
+                {
+                    "name": "doCreateAccount",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 79,
+                    "deprecated": false,
+                    "deprecationMessage": ""
+                },
+                {
+                    "name": "doLogin",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 75,
+                    "deprecated": false,
+                    "deprecationMessage": ""
+                },
+                {
+                    "name": "doLogout",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 71,
+                    "deprecated": false,
+                    "deprecationMessage": ""
+                }
+            ],
+            "deprecated": false,
+            "deprecationMessage": "",
+            "hostBindings": [],
+            "hostListeners": [],
+            "standalone": true,
+            "imports": [
+                {
+                    "name": "CommonModule",
+                    "type": "module"
+                },
+                {
+                    "name": "HeaderComponent",
+                    "type": "component"
+                }
+            ],
+            "description": "",
+            "rawdescription": "\n",
+            "type": "component",
+            "sourceCode": "import { Component } from '@angular/core';\nimport { CommonModule } from '@angular/common';\n\nimport { HeaderComponent } from './header.component';\nimport type { User } from './user';\n\n@Component({\n  selector: 'storybook-page',\n  standalone: true,\n  imports: [CommonModule, HeaderComponent],\n  template: `<article>\n  <storybook-header\n    [user]=\"user\"\n    (onLogout)=\"doLogout()\"\n    (onLogin)=\"doLogin()\"\n    (onCreateAccount)=\"doCreateAccount()\"\n  ></storybook-header>\n  <section class=\"storybook-page\">\n    <h2>Pages in Storybook</h2>\n    <p>\n      We recommend building UIs with a\n      <a href=\"https://componentdriven.org\" target=\"_blank\" rel=\"noopener noreferrer\">\n        <strong>component-driven</strong>\n      </a>\n      process starting with atomic components and ending with pages.\n    </p>\n    <p>\n      Render pages with mock data. This makes it easy to build and review page states without\n      needing to navigate to them in your app. Here are some handy patterns for managing page data\n      in Storybook:\n    </p>\n    <ul>\n      <li>\n        Use a higher-level connected component. Storybook helps you compose such data from the\n        \"args\" of child component stories\n      </li>\n      <li>\n        Assemble data in the page component from your services. You can mock these services out\n        using Storybook.\n      </li>\n    </ul>\n    <p>\n      Get a guided tutorial on component-driven development at\n      <a href=\"https://storybook.js.org/tutorials/\" target=\"_blank\" rel=\"noopener noreferrer\">\n        Storybook tutorials\n      </a>\n      . Read more in the\n      <a href=\"https://storybook.js.org/docs\" target=\"_blank\" rel=\"noopener noreferrer\"> docs </a>\n      .\n    </p>\n    <div class=\"tip-wrapper\">\n      <span class=\"tip\">Tip</span> Adjust the width of the canvas with the\n      <svg width=\"10\" height=\"10\" viewBox=\"0 0 12 12\" xmlns=\"http://www.w3.org/2000/svg\">\n        <g fill=\"none\" fillRule=\"evenodd\">\n          <path\n            d=\"M1.5 5.2h4.8c.3 0 .5.2.5.4v5.1c-.1.2-.3.3-.4.3H1.4a.5.5 0 01-.5-.4V5.7c0-.3.2-.5.5-.5zm0-2.1h6.9c.3 0 .5.2.5.4v7a.5.5 0 01-1 0V4H1.5a.5.5 0 010-1zm0-2.1h9c.3 0 .5.2.5.4v9.1a.5.5 0 01-1 0V2H1.5a.5.5 0 010-1zm4.3 5.2H2V10h3.8V6.2z\"\n            id=\"a\"\n            fill=\"#999\"\n          />\n        </g>\n      </svg>\n      Viewports addon in the toolbar\n    </div>\n  </section>\n</article>`,\n  styleUrls: ['./page.css'],\n})\nexport class PageComponent {\n  user: User | null = null;\n\n  doLogout() {\n    this.user = null;\n  }\n\n  doLogin() {\n    this.user = { name: 'Jane Doe' };\n  }\n\n  doCreateAccount() {\n    this.user = { name: 'Jane Doe' };\n  }\n}\n",
+            "assetsDirs": [],
+            "styleUrlsData": [
+                {
+                    "data": ".storybook-page {\n  margin: 0 auto;\n  padding: 48px 20px;\n  max-width: 600px;\n  color: #333;\n  font-size: 14px;\n  line-height: 24px;\n  font-family: 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;\n}\n\n.storybook-page h2 {\n  display: inline-block;\n  vertical-align: top;\n  margin: 0 0 4px;\n  font-weight: 700;\n  font-size: 32px;\n  line-height: 1;\n}\n\n.storybook-page p {\n  margin: 1em 0;\n}\n\n.storybook-page a {\n  color: inherit;\n}\n\n.storybook-page ul {\n  margin: 1em 0;\n  padding-left: 30px;\n}\n\n.storybook-page li {\n  margin-bottom: 8px;\n}\n\n.storybook-page .tip {\n  display: inline-block;\n  vertical-align: top;\n  margin-right: 10px;\n  border-radius: 1em;\n  background: #e7fdd8;\n  padding: 4px 12px;\n  color: #357a14;\n  font-weight: 700;\n  font-size: 11px;\n  line-height: 12px;\n}\n\n.storybook-page .tip-wrapper {\n  margin-top: 40px;\n  margin-bottom: 40px;\n  font-size: 13px;\n  line-height: 20px;\n}\n\n.storybook-page .tip-wrapper svg {\n  display: inline-block;\n  vertical-align: top;\n  margin-top: 3px;\n  margin-right: 4px;\n  width: 12px;\n  height: 12px;\n}\n\n.storybook-page .tip-wrapper svg path {\n  fill: #1ea7fd;\n}\n",
+                    "styleUrl": "./page.css"
+                }
+            ],
+            "stylesData": "",
+            "extends": []
+        },
+        {
+            "name": "PwaInstallComponent",
+            "id": "component-PwaInstallComponent-e2319cc13d041c4e3c83b1ccbd1f886256e72939a915305d577a17130112c4886c1753cf777f8a7a21df030da0aeaf962cefd3d2825f85b224b21e8a8d520051",
+            "file": "src/app/components/pwa/pwa-install.component.ts",
+            "encapsulation": [],
+            "entryComponents": [],
+            "inputs": [],
+            "outputs": [],
+            "providers": [],
+            "selector": "app-pwa-install",
+            "styleUrls": [],
+            "styles": [
+                "\n    .pwa-overlay {\n      position: fixed;\n      inset: 0;\n      background: rgba(0, 0, 0, 0.6);\n      z-index: 999;\n      animation: fadeIn 0.3s ease-out;\n    }\n\n    .pwa-install-container {\n      position: fixed;\n      bottom: 0;\n      left: 0;\n      right: 0;\n      z-index: 1000;\n      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);\n    }\n\n    @keyframes slideUp {\n      from { transform: translateY(100%); }\n      to { transform: translateY(0); }\n    }\n\n    @keyframes fadeIn {\n      from { opacity: 0; }\n      to { opacity: 1; }\n    }\n\n    .pwa-install-card {\n      background-image: url('/images/Container.png');\n      background-size: cover;\n      background-position: top center;\n      background-color: #2F170D; /* Cor de fundo caso a imagem seja menor */\n      border-radius: 24px 24px 0 0;\n      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);\n      overflow: hidden;\n      display: flex;\n      flex-direction: column;\n      position: relative;\n      /* Ajuste inteligente para tamanhos de tela menores ou maiores. */\n      height: 90svh; /* Ocupa 90% da altura exata e disponível na tela pequena */\n      max-height: 700px; /* Mas nunca fica gigantesco em telas abertas verticalmente */\n      justify-content: flex-end;\n    }\n\n    .close-btn {\n      position: absolute;\n      top: 16px;\n      right: 16px;\n      background: rgba(255, 255, 255, 0.2);\n      border: none;\n      font-size: 16px;\n      font-weight: bold;\n      cursor: pointer;\n      color: white;\n      padding: 0;\n      width: 32px;\n      height: 32px;\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      border-radius: 50%;\n      backdrop-filter: blur(4px);\n      transition: background 0.2s;\n      z-index: 2;\n    }\n    \n    .close-btn:active {\n      background: rgba(255, 255, 255, 0.4);\n    }\n\n    .pwa-content {\n      padding: 24px;\n      text-align: left;\n      /* Gradiente escuro para garantir que os textos brancos fiquem legíveis em cima da arte */\n      background: linear-gradient(to top, rgba(47, 23, 13, 0.95) 40%, rgba(47, 23, 13, 0.8) 70%, transparent);\n      margin-top: auto;\n      padding-top: 50px; /* Espaço para o gradiente suavizar */\n    }\n\n    .pwa-content h3 {\n      margin: 0 0 12px 0;\n      font-size: 22px;\n      font-weight: 700;\n      color: #ffffff;\n    }\n\n    .pwa-install-description {\n      margin: 0 0 24px 0;\n      font-size: 15px;\n      color: rgba(255, 255, 255, 0.9);\n      line-height: 1.5;\n    }\n\n    .pwa-install-actions {\n      display: flex;\n      flex-direction: column;\n      gap: 12px;\n    }\n\n    @media (min-width: 768px) {\n      .pwa-install-container {\n        bottom: 24px;\n        left: 50%;\n        transform: translateX(-50%);\n        right: auto;\n        width: 100%;\n        max-width: 400px;\n        animation: slideUpDesktop 0.4s cubic-bezier(0.16, 1, 0.3, 1);\n      }\n\n      .pwa-install-card {\n        border-radius: 20px;\n      }\n\n      @keyframes slideUpDesktop {\n        from { transform: translate(-50%, 100%); opacity: 0; }\n        to { transform: translate(-50%, 0); opacity: 1; }\n      }\n    }\n  "
+            ],
+            "template": "<div class=\"pwa-overlay\" *ngIf=\"showInstallPrompt\" (click)=\"dismissPrompt()\"></div>\n<div class=\"pwa-install-container\" *ngIf=\"showInstallPrompt\">\n  <div class=\"pwa-install-card\">\n    <button class=\"close-btn\" (click)=\"dismissPrompt()\">✕</button>\n    <div class=\"pwa-content\">\n      <h3>Instalar nosso app</h3>\n      <p class=\"pwa-install-description\">\n        Instale nosso app diretamente na sua\n        tela inicial para melhor experiência\n      </p>\n      <div class=\"pwa-install-actions\">\n        <app-button variant=\"primary\" (click)=\"installApp()\">\n          <span>Instalar app</span>\n        </app-button>\n        <app-button variant=\"secondary\" (click)=\"dismissPrompt()\">\n          <span>Cancelar</span>\n        </app-button>\n      </div>\n    </div>\n  </div>\n</div>\n",
+            "templateUrl": [],
+            "viewProviders": [],
+            "hostDirectives": [],
+            "inputsClass": [],
+            "outputsClass": [],
+            "propertiesClass": [
+                {
+                    "name": "deferredPrompt",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "any",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 166,
+                    "modifierKind": [
+                        123
+                    ]
+                },
+                {
+                    "name": "isDevMode",
+                    "defaultValue": "false",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "unknown",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 165
+                },
+                {
+                    "name": "isIos",
+                    "defaultValue": "false",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "unknown",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 164
+                },
+                {
+                    "name": "showInstallPrompt",
+                    "defaultValue": "false",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "unknown",
+                    "indexKey": "",
+                    "optional": false,
+                    "description": "",
+                    "line": 163
+                }
+            ],
+            "methodsClass": [
+                {
+                    "name": "dismissPrompt",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 230,
+                    "deprecated": false,
+                    "deprecationMessage": ""
+                },
+                {
+                    "name": "installApp",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "Promise<void>",
+                    "typeParameters": [],
+                    "line": 206,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "modifierKind": [
+                        134
+                    ]
+                },
+                {
+                    "name": "ngOnInit",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 168,
+                    "deprecated": false,
+                    "deprecationMessage": ""
+                },
+                {
+                    "name": "setupInstallPrompt",
+                    "args": [],
+                    "optional": false,
+                    "returnType": "void",
+                    "typeParameters": [],
+                    "line": 172,
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "modifierKind": [
+                        123
+                    ]
+                }
+            ],
+            "deprecated": false,
+            "deprecationMessage": "",
+            "hostBindings": [],
+            "hostListeners": [],
+            "standalone": true,
+            "imports": [
+                {
+                    "name": "CommonModule",
+                    "type": "module"
+                },
+                {
+                    "name": "ButtonComponent",
+                    "type": "component"
+                }
+            ],
+            "description": "<p>Componente exemplo de instalação de PWA\nUse este componente como referência para criar seus próprios</p>\n<p>Exemplo de uso:\n<app-pwa-install></app-pwa-install></p>\n",
+            "rawdescription": "\n\nComponente exemplo de instalação de PWA\nUse este componente como referência para criar seus próprios\n\nExemplo de uso:\n<app-pwa-install></app-pwa-install>\n",
+            "type": "component",
+            "sourceCode": "import { Component, OnInit } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { PwaUtils } from '../../utils/pwa.utils';\nimport { ButtonComponent } from '../button/button.component';\n\n/**\n * Componente exemplo de instalação de PWA\n * Use este componente como referência para criar seus próprios\n * \n * Exemplo de uso:\n * <app-pwa-install></app-pwa-install>\n */\n@Component({\n  selector: 'app-pwa-install',\n  standalone: true,\n  imports: [CommonModule, ButtonComponent],\n  template: `\n    <div class=\"pwa-overlay\" *ngIf=\"showInstallPrompt\" (click)=\"dismissPrompt()\"></div>\n    <div class=\"pwa-install-container\" *ngIf=\"showInstallPrompt\">\n      <div class=\"pwa-install-card\">\n        <button class=\"close-btn\" (click)=\"dismissPrompt()\">✕</button>\n        <div class=\"pwa-content\">\n          <h3>Instalar nosso app</h3>\n          <p class=\"pwa-install-description\">\n            Instale nosso app diretamente na sua\n            tela inicial para melhor experiência\n          </p>\n          <div class=\"pwa-install-actions\">\n            <app-button variant=\"primary\" (click)=\"installApp()\">\n              <span>Instalar app</span>\n            </app-button>\n            <app-button variant=\"secondary\" (click)=\"dismissPrompt()\">\n              <span>Cancelar</span>\n            </app-button>\n          </div>\n        </div>\n      </div>\n    </div>\n  `,\n  styles: [`\n    .pwa-overlay {\n      position: fixed;\n      inset: 0;\n      background: rgba(0, 0, 0, 0.6);\n      z-index: 999;\n      animation: fadeIn 0.3s ease-out;\n    }\n\n    .pwa-install-container {\n      position: fixed;\n      bottom: 0;\n      left: 0;\n      right: 0;\n      z-index: 1000;\n      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);\n    }\n\n    @keyframes slideUp {\n      from { transform: translateY(100%); }\n      to { transform: translateY(0); }\n    }\n\n    @keyframes fadeIn {\n      from { opacity: 0; }\n      to { opacity: 1; }\n    }\n\n    .pwa-install-card {\n      background-image: url('/images/Container.png');\n      background-size: cover;\n      background-position: top center;\n      background-color: #2F170D; /* Cor de fundo caso a imagem seja menor */\n      border-radius: 24px 24px 0 0;\n      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);\n      overflow: hidden;\n      display: flex;\n      flex-direction: column;\n      position: relative;\n      /* Ajuste inteligente para tamanhos de tela menores ou maiores. */\n      height: 90svh; /* Ocupa 90% da altura exata e disponível na tela pequena */\n      max-height: 700px; /* Mas nunca fica gigantesco em telas abertas verticalmente */\n      justify-content: flex-end;\n    }\n\n    .close-btn {\n      position: absolute;\n      top: 16px;\n      right: 16px;\n      background: rgba(255, 255, 255, 0.2);\n      border: none;\n      font-size: 16px;\n      font-weight: bold;\n      cursor: pointer;\n      color: white;\n      padding: 0;\n      width: 32px;\n      height: 32px;\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      border-radius: 50%;\n      backdrop-filter: blur(4px);\n      transition: background 0.2s;\n      z-index: 2;\n    }\n    \n    .close-btn:active {\n      background: rgba(255, 255, 255, 0.4);\n    }\n\n    .pwa-content {\n      padding: 24px;\n      text-align: left;\n      /* Gradiente escuro para garantir que os textos brancos fiquem legíveis em cima da arte */\n      background: linear-gradient(to top, rgba(47, 23, 13, 0.95) 40%, rgba(47, 23, 13, 0.8) 70%, transparent);\n      margin-top: auto;\n      padding-top: 50px; /* Espaço para o gradiente suavizar */\n    }\n\n    .pwa-content h3 {\n      margin: 0 0 12px 0;\n      font-size: 22px;\n      font-weight: 700;\n      color: #ffffff;\n    }\n\n    .pwa-install-description {\n      margin: 0 0 24px 0;\n      font-size: 15px;\n      color: rgba(255, 255, 255, 0.9);\n      line-height: 1.5;\n    }\n\n    .pwa-install-actions {\n      display: flex;\n      flex-direction: column;\n      gap: 12px;\n    }\n\n    @media (min-width: 768px) {\n      .pwa-install-container {\n        bottom: 24px;\n        left: 50%;\n        transform: translateX(-50%);\n        right: auto;\n        width: 100%;\n        max-width: 400px;\n        animation: slideUpDesktop 0.4s cubic-bezier(0.16, 1, 0.3, 1);\n      }\n\n      .pwa-install-card {\n        border-radius: 20px;\n      }\n\n      @keyframes slideUpDesktop {\n        from { transform: translate(-50%, 100%); opacity: 0; }\n        to { transform: translate(-50%, 0); opacity: 1; }\n      }\n    }\n  `]\n})\nexport class PwaInstallComponent implements OnInit {\n  showInstallPrompt = false;\n  isIos = false;\n  isDevMode = false;\n  private deferredPrompt: any;\n\n  ngOnInit(): void {\n    this.setupInstallPrompt();\n  }\n\n  private setupInstallPrompt(): void {\n    const appInfo = PwaUtils.getAppInfo();\n    this.isIos = appInfo.isIos;\n\n    // Se já está instalado, não fazemos nada\n    if (appInfo.isInstalled) {\n      return;\n    }\n\n    // Escutar evento beforeinstallprompt (Android / Chrome Desktop)\n    window.addEventListener('beforeinstallprompt', (event) => {\n      event.preventDefault();\n      this.deferredPrompt = event;\n      this.showInstallPrompt = true;\n    });\n\n    // Como no desenvolvimento (ng serve) o Service Worker normalmente não roda,\n    // o beforeinstallprompt não será disparado.\n    // Vamos mostrar o modal de forma forçada no modo de desenvolvimento ou no iOS\n    // para que você possa visualizar o design e as instruções.\n    setTimeout(() => {\n      if (!this.deferredPrompt && !appInfo.isInstalled) {\n        this.isDevMode = true; // Flag indicando que não temos o prompt nativo pronto\n        this.showInstallPrompt = true;\n      }\n    }, 2000); // Aguarda 2 segundos e exibe\n\n    // Ocultar quando o app for instalado\n    window.addEventListener('appinstalled', () => {\n      this.showInstallPrompt = false;\n      console.log('App instalado com sucesso!');\n    });\n  }\n\n  async installApp(): Promise<void> {\n    if (this.isIos) {\n      alert('No iOS: Toque no botão Compartilhar e depois em \"Adicionar à Tela de Início\".');\n      return;\n    }\n\n    if (!this.deferredPrompt) {\n      alert('A instalação nativa só funciona em ambiente de Produção (com HTTPS e Service Worker ativo). Esta é uma visualização de desenvolvimento.');\n      this.dismissPrompt();\n      return;\n    }\n\n    try {\n      this.deferredPrompt.prompt();\n      const { outcome } = await this.deferredPrompt.userChoice;\n      console.log(`Resposta do usuário: ${outcome}`);\n\n      this.deferredPrompt = null;\n      this.showInstallPrompt = false;\n    } catch (error) {\n      console.error('Erro ao instalar app:', error);\n    }\n  }\n\n  dismissPrompt(): void {\n    this.showInstallPrompt = false;\n  }\n}\n",
+            "assetsDirs": [],
+            "styleUrlsData": "",
+            "stylesData": "\n    .pwa-overlay {\n      position: fixed;\n      inset: 0;\n      background: rgba(0, 0, 0, 0.6);\n      z-index: 999;\n      animation: fadeIn 0.3s ease-out;\n    }\n\n    .pwa-install-container {\n      position: fixed;\n      bottom: 0;\n      left: 0;\n      right: 0;\n      z-index: 1000;\n      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);\n    }\n\n    @keyframes slideUp {\n      from { transform: translateY(100%); }\n      to { transform: translateY(0); }\n    }\n\n    @keyframes fadeIn {\n      from { opacity: 0; }\n      to { opacity: 1; }\n    }\n\n    .pwa-install-card {\n      background-image: url('/images/Container.png');\n      background-size: cover;\n      background-position: top center;\n      background-color: #2F170D; /* Cor de fundo caso a imagem seja menor */\n      border-radius: 24px 24px 0 0;\n      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);\n      overflow: hidden;\n      display: flex;\n      flex-direction: column;\n      position: relative;\n      /* Ajuste inteligente para tamanhos de tela menores ou maiores. */\n      height: 90svh; /* Ocupa 90% da altura exata e disponível na tela pequena */\n      max-height: 700px; /* Mas nunca fica gigantesco em telas abertas verticalmente */\n      justify-content: flex-end;\n    }\n\n    .close-btn {\n      position: absolute;\n      top: 16px;\n      right: 16px;\n      background: rgba(255, 255, 255, 0.2);\n      border: none;\n      font-size: 16px;\n      font-weight: bold;\n      cursor: pointer;\n      color: white;\n      padding: 0;\n      width: 32px;\n      height: 32px;\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      border-radius: 50%;\n      backdrop-filter: blur(4px);\n      transition: background 0.2s;\n      z-index: 2;\n    }\n    \n    .close-btn:active {\n      background: rgba(255, 255, 255, 0.4);\n    }\n\n    .pwa-content {\n      padding: 24px;\n      text-align: left;\n      /* Gradiente escuro para garantir que os textos brancos fiquem legíveis em cima da arte */\n      background: linear-gradient(to top, rgba(47, 23, 13, 0.95) 40%, rgba(47, 23, 13, 0.8) 70%, transparent);\n      margin-top: auto;\n      padding-top: 50px; /* Espaço para o gradiente suavizar */\n    }\n\n    .pwa-content h3 {\n      margin: 0 0 12px 0;\n      font-size: 22px;\n      font-weight: 700;\n      color: #ffffff;\n    }\n\n    .pwa-install-description {\n      margin: 0 0 24px 0;\n      font-size: 15px;\n      color: rgba(255, 255, 255, 0.9);\n      line-height: 1.5;\n    }\n\n    .pwa-install-actions {\n      display: flex;\n      flex-direction: column;\n      gap: 12px;\n    }\n\n    @media (min-width: 768px) {\n      .pwa-install-container {\n        bottom: 24px;\n        left: 50%;\n        transform: translateX(-50%);\n        right: auto;\n        width: 100%;\n        max-width: 400px;\n        animation: slideUpDesktop 0.4s cubic-bezier(0.16, 1, 0.3, 1);\n      }\n\n      .pwa-install-card {\n        border-radius: 20px;\n      }\n\n      @keyframes slideUpDesktop {\n        from { transform: translate(-50%, 100%); opacity: 0; }\n        to { transform: translate(-50%, 0); opacity: 1; }\n      }\n    }\n  \n",
+            "extends": [],
+            "implements": [
+                "OnInit"
+            ]
+        }
+    ],
+    "modules": [],
+    "miscellaneous": {
+        "variables": [
+            {
+                "name": "appConfig",
+                "ctype": "miscellaneous",
+                "subtype": "variable",
+                "file": "src/app/app.config.ts",
+                "deprecated": false,
+                "deprecationMessage": "",
+                "type": "ApplicationConfig",
+                "defaultValue": "{\n  providers: [\n    provideBrowserGlobalErrorListeners(),\n    provideZoneChangeDetection({ eventCoalescing: true }),\n    provideRouter(routes),\n    provideServiceWorker('ngsw-worker.js', {\n      enabled: !isDevMode(),\n      registrationStrategy: 'registerWhenStable:30000'\n    })\n  ]\n}"
+            },
+            {
+                "name": "routes",
+                "ctype": "miscellaneous",
+                "subtype": "variable",
+                "file": "src/app/app.routes.ts",
+                "deprecated": false,
+                "deprecationMessage": "",
+                "type": "Routes",
+                "defaultValue": "[]"
+            }
+        ],
+        "functions": [],
+        "typealiases": [
+            {
+                "name": "ButtonVariant",
+                "ctype": "miscellaneous",
+                "subtype": "typealias",
+                "rawtype": "\"primary\" | \"secondary\" | \"whatsapp\" | \"ghost\"",
+                "file": "src/app/components/button/button.component.ts",
+                "deprecated": false,
+                "deprecationMessage": "",
+                "description": "",
+                "kind": 193
+            }
+        ],
+        "enumerations": [],
+        "groupedVariables": {
+            "src/app/app.config.ts": [
+                {
+                    "name": "appConfig",
+                    "ctype": "miscellaneous",
+                    "subtype": "variable",
+                    "file": "src/app/app.config.ts",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "ApplicationConfig",
+                    "defaultValue": "{\n  providers: [\n    provideBrowserGlobalErrorListeners(),\n    provideZoneChangeDetection({ eventCoalescing: true }),\n    provideRouter(routes),\n    provideServiceWorker('ngsw-worker.js', {\n      enabled: !isDevMode(),\n      registrationStrategy: 'registerWhenStable:30000'\n    })\n  ]\n}"
+                }
+            ],
+            "src/app/app.routes.ts": [
+                {
+                    "name": "routes",
+                    "ctype": "miscellaneous",
+                    "subtype": "variable",
+                    "file": "src/app/app.routes.ts",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "type": "Routes",
+                    "defaultValue": "[]"
+                }
+            ]
+        },
+        "groupedFunctions": {},
+        "groupedEnumerations": {},
+        "groupedTypeAliases": {
+            "src/app/components/button/button.component.ts": [
+                {
+                    "name": "ButtonVariant",
+                    "ctype": "miscellaneous",
+                    "subtype": "typealias",
+                    "rawtype": "\"primary\" | \"secondary\" | \"whatsapp\" | \"ghost\"",
+                    "file": "src/app/components/button/button.component.ts",
+                    "deprecated": false,
+                    "deprecationMessage": "",
+                    "description": "",
+                    "kind": 193
+                }
+            ]
+        }
+    },
+    "routes": {
+        "name": "<root>",
+        "kind": "module",
+        "children": []
+    },
+    "coverage": {
+        "count": 17,
+        "status": "low",
+        "files": [
+            {
+                "filePath": "src/app/app.config.ts",
+                "type": "variable",
+                "linktype": "miscellaneous",
+                "linksubtype": "variable",
+                "name": "appConfig",
+                "coveragePercent": 0,
+                "coverageCount": "0/1",
+                "status": "low"
+            },
+            {
+                "filePath": "src/app/app.routes.ts",
+                "type": "variable",
+                "linktype": "miscellaneous",
+                "linksubtype": "variable",
+                "name": "routes",
+                "coveragePercent": 0,
+                "coverageCount": "0/1",
+                "status": "low"
+            },
+            {
+                "filePath": "src/app/app.ts",
+                "type": "component",
+                "linktype": "component",
+                "name": "App",
+                "coveragePercent": 0,
+                "coverageCount": "0/9",
+                "status": "low"
+            },
+            {
+                "filePath": "src/app/components/button/button.component.ts",
+                "type": "component",
+                "linktype": "component",
+                "name": "ButtonComponent",
+                "coveragePercent": 0,
+                "coverageCount": "0/7",
+                "status": "low"
+            },
+            {
+                "filePath": "src/app/components/button/button.component.ts",
+                "type": "type alias",
+                "linktype": "miscellaneous",
+                "linksubtype": "typealias",
+                "name": "ButtonVariant",
+                "coveragePercent": 0,
+                "coverageCount": "0/1",
+                "status": "low"
+            },
+            {
+                "filePath": "src/app/components/pwa/pwa-install.component.ts",
+                "type": "component",
+                "linktype": "component",
+                "name": "PwaInstallComponent",
+                "coveragePercent": 11,
+                "coverageCount": "1/9",
+                "status": "low"
+            },
+            {
+                "filePath": "src/app/services/pwa.service.ts",
+                "type": "injectable",
+                "linktype": "injectable",
+                "name": "PwaService",
+                "coveragePercent": 14,
+                "coverageCount": "1/7",
+                "status": "low"
+            },
+            {
+                "filePath": "src/app/utils/pwa.utils.ts",
+                "type": "class",
+                "linktype": "classe",
+                "name": "PwaUtils",
+                "coveragePercent": 100,
+                "coverageCount": "12/12",
+                "status": "very-good"
+            },
+            {
+                "filePath": "src/stories/button.component.ts",
+                "type": "component",
+                "linktype": "component",
+                "name": "ButtonComponent",
+                "coveragePercent": 83,
+                "coverageCount": "5/6",
+                "status": "very-good"
+            },
+            {
+                "filePath": "src/stories/header.component.ts",
+                "type": "component",
+                "linktype": "component",
+                "name": "HeaderComponent",
+                "coveragePercent": 0,
+                "coverageCount": "0/5",
+                "status": "low"
+            },
+            {
+                "filePath": "src/stories/page.component.ts",
+                "type": "component",
+                "linktype": "component",
+                "name": "PageComponent",
+                "coveragePercent": 0,
+                "coverageCount": "0/5",
+                "status": "low"
+            },
+            {
+                "filePath": "src/stories/user.ts",
+                "type": "interface",
+                "linktype": "interface",
+                "name": "User",
+                "coveragePercent": 0,
+                "coverageCount": "0/2",
+                "status": "low"
+            }
+        ]
+    }
+}

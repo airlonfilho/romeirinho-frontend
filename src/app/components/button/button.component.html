@@ -1,0 +1,18 @@
+<button
+  [type]="type"
+  [disabled]="disabled"
+  class="app-button"
+  [class.app-button--primary]="variant === 'primary'"
+  [class.app-button--secondary]="variant === 'secondary'"
+  [class.app-button--whatsapp]="variant === 'whatsapp'"
+  [class.app-button--ghost]="variant === 'ghost'"
+  [class.app-button--verde]="variant === 'verde'"
+  [class.app-button--full-width]="fullWidth"
+  [class.app-button--icon-only]="iconOnly"
+>
+  <span *ngIf="icon" class="button-icon">
+    <!-- Renderizador dinâmico para o componente de ícone do Lucide -->
+    <lucide-icon [img]="icon" [strokeWidth]="2" [size]="iconOnly ? 24 : 20"></lucide-icon>
+  </span>
+  <ng-content *ngIf="!iconOnly"></ng-content>
+</button>

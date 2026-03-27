@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+
+.app-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 16px;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: opacity 0.2s ease;
+  padding: 16px;
+}
+
+.app-button--full-width {
+  width: 100%;
+  align-self: stretch;
+}
+
+.app-button--primary {
+  background: #8b4513;
+  color: #fff;
+}
+
+.app-button--secondary {
+  background: #fff;
+  color: #8b4513;
+  border: 2px solid #8b4513;
+}
+
+.app-button--whatsapp {
+  background: #128C7E;
+  border: 2px solid #128C7E;
+  color: #fff;
+}
+
+.app-button--verde {
+  background: #01564c;
+  border: 2px solid #01564c;
+  color: #fff;
+}
+
+.app-button--ghost {
+  background: transparent;
+  color: #8b4513;
+}
+
+.app-button--ghost:not(:disabled):hover {
+  background: rgba(139, 69, 19, 0.1);
+}
+
+.app-button--icon-only {
+  padding: 12px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.button-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.app-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

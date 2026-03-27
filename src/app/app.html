@@ -1,0 +1,42 @@
+<!-- <app-pwa-install></app-pwa-install> -->
+
+<main class="buttons-showcase">
+	<app-button variant="verde" [icon]="LucideBell">
+		<span>Ativar Lembrete</span>
+	</app-button>
+
+	<app-button variant="secondary" [icon]="LucideMapPin">
+		<span>Como Chegar</span>
+	</app-button>
+
+	<app-button variant="primary" [icon]="LucideNavigation">
+		<span>Abrir no maps</span>
+	</app-button>
+
+	<div class="buttons-row">
+		<app-button variant="whatsapp" [icon]="LucideMessageCircle" [fullWidth]="false">
+		<span>WhatsApp</span>
+	</app-button>
+
+	<app-button variant="secondary" [icon]="LucideNavigation" [fullWidth]="false">
+		<span>Abrir no Maps</span>
+	</app-button>
+
+	</div>
+
+	<div class="buttons-icons-row">
+		<!-- Novo: Apenas o ícone com fundo (Primary) -->
+	<app-button variant="primary" [icon]="LucideShare2" 
+	[iconOnly]="true" [fullWidth]="false"></app-button>
+
+	<!-- Novo: Apenas o ícone SEM fundo (Ghost) -->
+	<app-button variant="ghost" 
+	[icon]="LucideShare2" [iconOnly]="true" [fullWidth]="false"></app-button>
+
+	<app-button variant="secondary" [icon]="LucideShare2" 
+	[iconOnly]="true" [fullWidth]="false"></app-button>
+	
+	</div>
+</main>
+
+<router-outlet />
